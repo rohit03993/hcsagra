@@ -136,7 +136,7 @@
         blockquote { margin: 12px 0 0; font-size: 1.02rem; line-height: 1.5; }
         blockquote::before { content: "“"; color: var(--gold); font-size: 2rem; line-height: 0; margin-right: 4px; }
         .faq-title { display: block; }
-        .faqs { display: grid; gap: 10px; margin-top: 16px; }
+        .faqs { display: grid; gap: 10px; margin-top: 16px; max-width: 760px; margin-inline: auto; }
         details { background: #fff; border-radius: 10px; padding: 0 14px; box-shadow: 0 4px 14px rgba(27,39,64,.05); }
         summary { min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; font-weight: 700; list-style: none; }
         summary::-webkit-details-marker { display: none; }
@@ -154,7 +154,7 @@
         .scholarship :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
         @media (min-width: 800px) {
             .tiers { grid-template-columns: repeat(3, 1fr); }
-            .wings, .faqs { grid-template-columns: 1fr 1fr; align-items: stretch; }
+            .wings { grid-template-columns: 1fr 1fr; align-items: stretch; }
             .wing { display: grid; grid-template-columns: 168px 1fr; }
             .wing-photo { height: 100%; min-height: 220px; background-size: cover; -webkit-mask-image: linear-gradient(90deg, #000 42%, transparent); mask-image: linear-gradient(90deg, #000 42%, transparent); }
             .wing-body { margin-top: 0; padding: 20px 18px 20px 0; align-self: center; }
@@ -178,6 +178,22 @@
             .when { grid-column: 1; grid-row: 1; justify-self: start; }
             .closer .btn { grid-column: 3; grid-row: 1; justify-self: end; }
             .foot { margin: 0; }
+        }
+        @media (max-width: 799px) {
+            .section { padding: 36px 0; }
+            .tiers { gap: 10px; }
+            .tier { display: flex; align-items: center; gap: 12px; text-align: left; padding: 12px 14px; }
+            .tier svg { width: 46px; height: 46px; flex: none; }
+            .tier-copy { flex: 1; min-width: 0; }
+            .tier strong { margin: 0; font-size: 1.85rem; }
+            .tier em { margin-top: 1px; font-size: 13px; }
+            .tier span { margin: 0; flex: none; }
+            .panel-photo { min-height: 220px; }
+            .panel-director { background-position: center 8%; }
+            .panel-copy { margin-top: -24px; padding: 0 16px 18px; }
+            .campus { display: block; min-height: 0; padding: 0 0 22px; background: #0b3478; }
+            .campus::before { position: relative; inset: auto; display: block; height: 190px; background: url('{{ asset('images/scholarship/campus.jpg') }}') center 18% / cover no-repeat; -webkit-mask-image: linear-gradient(#000 64%, transparent); mask-image: linear-gradient(#000 64%, transparent); }
+            .campus-copy { padding-top: 2px; }
         }
         @media (prefers-reduced-motion: reduce) {
             html { scroll-behavior: auto; }
@@ -296,20 +312,17 @@
                 <div class="tiers">
                     <article class="tier gold">
                         <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M18 16h8l-2 10h-8zM46 16h-8l2 10h8z" fill="#f6c445"/><path d="M24 16h16v6a8 8 0 01-16 0z" fill="#f5b400"/><path d="M30 30h4v8h-4z" fill="#e2a200"/><path d="M22 38h20l-2 6H24z" fill="#f0b429"/><path d="M20 46h24v5H20z" fill="#d89b10"/></svg>
-                        <strong>100%</strong>
-                        <em>Fees Off</em>
+                        <div class="tier-copy"><strong>100%</strong><em>Fees Off</em></div>
                         <span>10 Students</span>
                     </article>
                     <article class="tier silver">
                         <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M18 16h8l-2 10h-8zM46 16h-8l2 10h8z" fill="#d5d8de"/><path d="M24 16h16v6a8 8 0 01-16 0z" fill="#c5c9d1"/><path d="M30 30h4v8h-4z" fill="#aeb4be"/><path d="M22 38h20l-2 6H24z" fill="#b7bcc6"/><path d="M20 46h24v5H20z" fill="#8e96a3"/></svg>
-                        <strong>50%</strong>
-                        <em>Fees Off</em>
+                        <div class="tier-copy"><strong>50%</strong><em>Fees Off</em></div>
                         <span>10 Students</span>
                     </article>
                     <article class="tier bronze">
                         <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M18 16h8l-2 10h-8zM46 16h-8l2 10h8z" fill="#e0a15c"/><path d="M24 16h16v6a8 8 0 01-16 0z" fill="#d08a4a"/><path d="M30 30h4v8h-4z" fill="#b87438"/><path d="M22 38h20l-2 6H24z" fill="#c4843e"/><path d="M20 46h24v5H20z" fill="#9a6230"/></svg>
-                        <strong>25%</strong>
-                        <em>Fees Off</em>
+                        <div class="tier-copy"><strong>25%</strong><em>Fees Off</em></div>
                         <span>10 Students</span>
                     </article>
                 </div>
@@ -408,27 +421,27 @@
             <div class="wrap">
                 <h2 class="faq-title">Frequently Asked Questions</h2>
                 <div class="faqs">
-                    <details>
+                    <details name="scholarship-faq">
                         <summary>Who can participate in Horizon Super 30?</summary>
                         <p>Students studying in Class 1 to Class 12 in the Agra district. Register each child separately.</p>
                     </details>
-                    <details>
+                    <details name="scholarship-faq">
                         <summary>Is registration free?</summary>
                         <p>Yes. Registration and the test are free. You do not pay anything on this page.</p>
                     </details>
-                    <details>
+                    <details name="scholarship-faq">
                         <summary>How many students will receive scholarships?</summary>
                         <p>30 students. Ten get 100% fees off, ten get 50% fees off, and ten get 25% fees off. The cut is on tuition fees.</p>
                     </details>
-                    <details>
+                    <details name="scholarship-faq">
                         <summary>Is the 100% scholarship available to everyone?</summary>
                         <p>No. Ten students can receive it. Selection is by merit in each class, and the 100% waiver also needs an economic eligibility check.</p>
                     </details>
-                    <details>
+                    <details name="scholarship-faq">
                         <summary>How long will the scholarship remain valid?</summary>
                         <p>For the 2027–28 session, on the school’s applicable terms.</p>
                     </details>
-                    <details>
+                    <details name="scholarship-faq">
                         <summary>When is the scholarship test?</summary>
                         <p>15 December 2027. After you register, the school will call you with the time and centre.</p>
                     </details>
