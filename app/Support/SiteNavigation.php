@@ -15,6 +15,7 @@ class SiteNavigation
     {
         $menu = [
             ['label' => 'Home', 'url' => route('home')],
+            ['label' => 'Scholarship', 'url' => route('scholarship')],
             [
                 'label' => 'About us',
                 'children' => [
@@ -55,6 +56,7 @@ class SiteNavigation
                 ['label' => "Principal's Message", 'url' => route('pages.show', 'principal-message')],
             ],
             'Admissions' => [
+                ['label' => 'Scholarship', 'url' => route('scholarship')],
                 ['label' => 'Procedure', 'url' => route('pages.show', 'admission-procedure')],
                 ['label' => 'Fee Structure', 'url' => route('pages.show', 'fee-structure')],
             ],

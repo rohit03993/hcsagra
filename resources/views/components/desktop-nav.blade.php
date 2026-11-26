@@ -4,6 +4,7 @@
     @foreach ($mainMenu as $item)
         @php
             $isActive = (request()->routeIs('home') && $item['label'] === 'Home')
+                || (request()->routeIs('scholarship') && $item['label'] === 'Scholarship')
                 || (request()->routeIs('posts.*') && $item['label'] === 'Achievements');
             $linkPad = $compact ? 'px-3 py-2' : 'px-3.5 py-2';
         @endphp

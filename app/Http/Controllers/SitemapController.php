@@ -15,6 +15,7 @@ class SitemapController extends Controller
 
         $urls = [
             ['loc' => route('home'), 'priority' => '1.0'],
+            ['loc' => route('scholarship'), 'priority' => '0.9'],
             ['loc' => route('gallery'), 'priority' => '0.8'],
             ['loc' => route('facilities'), 'priority' => '0.8'],
             ['loc' => route('videos'), 'priority' => '0.8'],

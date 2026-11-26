@@ -5,6 +5,7 @@ use App\Http\Controllers\ContactMessageController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PostController;
+use App\Http\Controllers\ScholarshipController;
 use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
 
@@ -18,6 +19,8 @@ Route::get('/testimonials', [PageController::class, 'testimonials'])->name('test
 Route::get('/leadership', [PageController::class, 'leadership'])->name('leadership');
 Route::get('/contact', [PageController::class, 'contact'])->name('contact');
 Route::post('/contact', [ContactMessageController::class, 'store'])->name('contact.store')->middleware('throttle:5,1');
+Route::get('/scholarship', [ScholarshipController::class, 'show'])->name('scholarship');
+Route::post('/scholarship', [ScholarshipController::class, 'store'])->name('scholarship.store')->middleware('throttle:5,1');
 Route::get('/admission-enquiry', [AdmissionEnquiryController::class, 'create'])->name('admission.enquiry');
 Route::post('/admission-enquiry', [AdmissionEnquiryController::class, 'store'])->name('admission.enquiry.store')->middleware('throttle:5,1');
 Route::get('/page/{slug}', [PageController::class, 'show'])->name('pages.show');

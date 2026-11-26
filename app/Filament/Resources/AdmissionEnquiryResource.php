@@ -70,6 +70,11 @@ class AdmissionEnquiryResource extends Resource
                 TextColumn::make('parent_name')->searchable(),
                 TextColumn::make('phone'),
                 TextColumn::make('class_applying')->label('Class'),
+                TextColumn::make('message')
+                    ->label('Source')
+                    ->formatStateUsing(fn ($state) => str_starts_with((string) $state, 'Horizon Super 30') ? 'Scholarship' : 'Admission')
+                    ->badge()
+                    ->color(fn ($state) => str_starts_with((string) $state, 'Horizon Super 30') ? 'warning' : 'gray'),
                 TextColumn::make('created_at')->dateTime()->sortable(),
                 TextColumn::make('read_at')
                     ->label('Status')
