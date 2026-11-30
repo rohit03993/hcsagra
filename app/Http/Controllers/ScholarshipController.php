@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AdmissionEnquiry;
 use App\Models\SiteSetting;
+use App\Services\ScholarshipCrmLead;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
@@ -13,10 +14,12 @@ class ScholarshipController extends Controller
 {
     public function show(): View
     {
-        return view('scholarship.show');
+        return view('scholarship.show', [
+            'classes' => $this->classes(),
+        ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, ScholarshipCrmLead $crm): RedirectResponse
     {
         if ($request->filled('website')) {
             return $this->registered();
@@ -52,6 +55,8 @@ class ScholarshipController extends Controller
             'class_applying' => $validated['class_applying'],
             'message' => "Horizon Super 30 scholarship test.\nArea / PIN: {$validated['area']}",
         ]);
+
+        $crm->send($enquiry, $validated['area']);
 
         $schoolEmail = SiteSetting::current()->email;
         if ($schoolEmail) {
