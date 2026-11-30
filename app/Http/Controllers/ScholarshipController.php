@@ -13,9 +13,7 @@ class ScholarshipController extends Controller
 {
     public function show(): View
     {
-        return view('scholarship.show', [
-            'classes' => $this->classes(),
-        ]);
+        return view('scholarship.show');
     }
 
     public function store(Request $request): RedirectResponse

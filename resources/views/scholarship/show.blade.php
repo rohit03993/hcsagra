@@ -230,76 +230,19 @@
                     <a class="btn" href="#register" style="margin-top:16px">Free Registration</a>
                 </div>
                 <div class="card" id="register">
-                    @if (session('registered'))
-                        <div role="status">
-                            <h2>You are registered</h2>
-                            <p class="hint">We will call you with the test time and centre. The test is on 15 December 2027. There is nothing to pay.</p>
-                            <a class="btn btn-block" href="{{ route('scholarship') }}#register">Register another child</a>
-                        </div>
-                    @else
-                        <h2>Register Your Child</h2>
-                        <p class="hint">Complete the form to register your interest in the scholarship test.</p>
-                        <form id="scholarship-form" method="post" action="{{ route('scholarship.store') }}">
-                            @csrf
-                            <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
-                            <div class="field">
-                                <label class="sr" for="parent_name">Parent's name</label>
-                                <div class="control">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 19c1.5-3 4-4.5 7-4.5S17.5 16 19 19"/></svg>
-                                    <input id="parent_name" name="parent_name" type="text" value="{{ old('parent_name') }}" required maxlength="120" autocomplete="name" placeholder="Parent's Name" enterkeyhint="next">
-                                </div>
-                                @error('parent_name')<p class="error">{{ $message }}</p>@enderror
-                            </div>
-                            <div class="field">
-                                <label class="sr" for="student_name">Student's name</label>
-                                <div class="control">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M4 20c1.2-3 3.6-4.5 8-4.5s6.8 1.5 8 4.5"/></svg>
-                                    <input id="student_name" name="student_name" type="text" value="{{ old('student_name') }}" required maxlength="120" autocomplete="off" placeholder="Student's Name" enterkeyhint="next">
-                                </div>
-                                @error('student_name')<p class="error">{{ $message }}</p>@enderror
-                            </div>
-                            <div class="field">
-                                <label class="sr" for="phone">Mobile number</label>
-                                <div class="control">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
-                                    <input id="phone" name="phone" type="tel" inputmode="tel" value="{{ old('phone') }}" required maxlength="14" autocomplete="tel" placeholder="Mobile Number" pattern="(\+91[\s-]?)?[6-9]\d{9}" enterkeyhint="next">
-                                </div>
-                                @error('phone')<p class="error">{{ $message }}</p>@enderror
-                            </div>
-                            <div class="field">
-                                <label class="sr" for="class_applying">Current class</label>
-                                <div class="control">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
-                                    <select id="class_applying" name="class_applying" required>
-                                        <option value="">Current Class</option>
-                                        @foreach ($classes as $class)
-                                            <option value="{{ $class }}" @selected(old('class_applying') === $class)>{{ $class }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                                @error('class_applying')<p class="error">{{ $message }}</p>@enderror
-                            </div>
-                            <div class="field">
-                                <label class="sr" for="area">Area / PIN code</label>
-                                <div class="control">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s7-5.4 7-11a7 7 0 10-14 0c0 5.6 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
-                                    <input id="area" name="area" type="text" value="{{ old('area') }}" required maxlength="80" autocomplete="postal-code" placeholder="Area / PIN Code" enterkeyhint="send">
-                                </div>
-                                @error('area')<p class="error">{{ $message }}</p>@enderror
-                            </div>
-                            <button class="btn btn-block" type="submit">Submit Free Registration</button>
-                            @php
-                                $phoneDigits = preg_replace('/\D+/', '', (string) ($settings->phone ?? ''));
-                                $showPhone = filled($settings->phone ?? null) && ! str_contains($phoneDigits, '9876543210');
-                                $showWhatsapp = filled($settings->whatsapp_url ?? null) && ! str_contains((string) $settings->whatsapp_url, '919876543210');
-                            @endphp
-                            @if ($showPhone)
-                                <a class="call" href="tel:{{ $phoneDigits }}">Or call {{ $settings->phone }}</a>
-                            @endif
-                            @if ($showWhatsapp)
-                                <a class="call" href="{{ $settings->whatsapp_url }}" target="_blank" rel="noopener">WhatsApp the school</a>
-                            @endif
-                        </form>
+                    <h2>Register Your Child</h2>
+                    <p class="hint">Registration is free. This opens a short form. The school saves the details and contacts you on your mobile.</p>
+                    <a class="btn btn-block" href="https://horizon.taskbook.co.in/f/scholarship">Submit Free Registration</a>
+                    @php
+                        $phoneDigits = preg_replace('/\D+/', '', (string) ($settings->phone ?? ''));
+                        $showPhone = filled($settings->phone ?? null) && ! str_contains($phoneDigits, '9876543210');
+                        $showWhatsapp = filled($settings->whatsapp_url ?? null) && ! str_contains((string) $settings->whatsapp_url, '919876543210');
+                    @endphp
+                    @if ($showPhone)
+                        <a class="call" href="tel:{{ $phoneDigits }}">Or call {{ $settings->phone }}</a>
+                    @endif
+                    @if ($showWhatsapp)
+                        <a class="call" href="{{ $settings->whatsapp_url }}" target="_blank" rel="noopener">WhatsApp the school</a>
                     @endif
                 </div>
             </div>
@@ -454,21 +397,9 @@
             <h2>Talent Has No Limits.<br>Opportunity Shouldn't Either.</h2>
             <div class="closer-row">
                 <p class="when">15 December 2027</p>
-                <a class="btn" href="#register">Register Your Child Now →</a>
+                <a class="btn" href="https://horizon.taskbook.co.in/f/scholarship">Register Your Child Now →</a>
             </div>
         </section>
     </div>
-    <script>
-        (function () {
-            var form = document.getElementById('scholarship-form');
-            if (!form) return;
-            form.addEventListener('submit', function () {
-                var button = form.querySelector('[type="submit"]');
-                if (!button) return;
-                button.disabled = true;
-                button.textContent = 'Sending…';
-            });
-        })();
-    </script>
 </div>
 @endsection
