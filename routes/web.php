@@ -22,6 +22,7 @@ Route::post('/contact', [ContactMessageController::class, 'store'])->name('conta
 Route::get('/scholarship', [ScholarshipController::class, 'show'])->name('scholarship');
 Route::get('/scholarship/thank-you', [ScholarshipController::class, 'thanks'])->name('scholarship.thanks');
 Route::post('/scholarship', [ScholarshipController::class, 'store'])->name('scholarship.store')->middleware('throttle:5,1');
+Route::post('/scholarship/otp', [ScholarshipController::class, 'otp'])->name('scholarship.otp')->middleware('throttle:5,1');
 Route::get('/admission-enquiry', [AdmissionEnquiryController::class, 'create'])->name('admission.enquiry');
 Route::post('/admission-enquiry', [AdmissionEnquiryController::class, 'store'])->name('admission.enquiry.store')->middleware('throttle:5,1');
 Route::get('/page/{slug}', [PageController::class, 'show'])->name('pages.show');

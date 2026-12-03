@@ -71,6 +71,15 @@
         .control input, .control select { width: 100%; min-height: 46px; border: 1.5px solid #d5dde6; border-radius: 10px; padding: 10px 12px 10px 40px; font: inherit; font-size: 16px; background: #fff; color: var(--ink); }
         .control select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%235c6b7a' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; background-size: 16px; }
         .control input:focus, .control select:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(245,180,0,.35); }
+        .phone-line { display: flex; gap: 8px; align-items: stretch; }
+        .phone-line .control { flex: 1; }
+        .cc { position: absolute; left: 38px; top: 50%; transform: translateY(-50%); font-weight: 800; font-size: 15px; color: var(--ink); pointer-events: none; }
+        .control input.phone { padding-left: 78px; }
+        .code-btn { border: 0; border-radius: 10px; background: var(--blue); color: #fff; font: inherit; font-weight: 750; font-size: 13px; padding: 0 12px; cursor: pointer; white-space: nowrap; }
+        .code-btn:disabled { opacity: .6; cursor: default; }
+        .otp-note { margin: 4px 0 0; min-height: 1.2em; font-size: 13px; color: var(--muted); }
+        .otp-note.bad { color: #b42318; font-weight: 650; }
+        .otp-note.ok { color: var(--green); font-weight: 650; }
         .error { margin: 4px 0 0; color: #b42318; font-size: 13px; font-weight: 650; }
         .btn-block { width: 100%; min-height: 48px; text-transform: uppercase; letter-spacing: .03em; font-size: 14px; }
         .fine, .call { margin: 8px 0 0; text-align: center; color: var(--muted); font-size: 12px; }
@@ -252,12 +261,25 @@
                                 @error('student_name')<p class="error">{{ $message }}</p>@enderror
                             </div>
                             <div class="field">
-                                <label class="sr" for="phone">Mobile number</label>
-                                <div class="control">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
-                                    <input id="phone" name="phone" type="tel" inputmode="tel" value="{{ old('phone') }}" required maxlength="14" autocomplete="tel" placeholder="Mobile Number" pattern="(\+91[\s-]?)?[6-9]\d{9}" enterkeyhint="next">
+                                <label class="sr" for="phone">WhatsApp number</label>
+                                <div class="phone-line">
+                                    <div class="control">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
+                                        <span class="cc">+91</span>
+                                        <input id="phone" class="phone" name="phone" type="text" inputmode="numeric" value="{{ old('phone') }}" required minlength="10" maxlength="10" autocomplete="tel-national" placeholder="10-digit WhatsApp number" pattern="[6-9][0-9]{9}" enterkeyhint="next">
+                                    </div>
+                                    <button class="code-btn" id="send-otp" type="button">Send code</button>
                                 </div>
+                                <p class="otp-note" id="otp-note" role="status"></p>
                                 @error('phone')<p class="error">{{ $message }}</p>@enderror
+                            </div>
+                            <div class="field">
+                                <label class="sr" for="otp">WhatsApp code</label>
+                                <div class="control">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/></svg>
+                                    <input id="otp" name="otp" type="text" inputmode="numeric" value="{{ old('otp') }}" required minlength="4" maxlength="4" autocomplete="one-time-code" placeholder="4-digit WhatsApp code" pattern="[0-9]{4}" enterkeyhint="next">
+                                </div>
+                                @error('otp')<p class="error">{{ $message }}</p>@enderror
                             </div>
                             <div class="field">
                                 <label class="sr" for="class_applying">Current class</label>
@@ -279,7 +301,7 @@
                                     <select id="state" name="state" required>
                                         <option value="">Select state</option>
                                         @foreach (array_keys($places) as $stateName)
-                                            <option value="{{ $stateName }}" @selected(old('state') === $stateName)>{{ $stateName }}</option>
+                                            <option value="{{ $stateName }}" @selected(old('state', 'Uttar Pradesh') === $stateName)>{{ $stateName }}</option>
                                         @endforeach
                                     </select>
                                 </div>
@@ -495,6 +517,44 @@
             fillCities();
 
             var form = document.getElementById('scholarship-form');
+            var sendCode = document.getElementById('send-otp');
+            var phone = document.getElementById('phone');
+            var note = document.getElementById('otp-note');
+            if (sendCode && phone && note && form) {
+                sendCode.addEventListener('click', function () {
+                    var digits = (phone.value || '').replace(/\D/g, '');
+                    if (!/^[6-9]\d{9}$/.test(digits)) {
+                        note.textContent = 'Enter a 10-digit WhatsApp number.';
+                        note.className = 'otp-note bad';
+                        return;
+                    }
+                    sendCode.disabled = true;
+                    note.textContent = 'Sending the code…';
+                    note.className = 'otp-note';
+                    fetch(@json(route('scholarship.otp')), {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': form.querySelector('input[name="_token"]').value
+                        },
+                        body: JSON.stringify({ phone: digits })
+                    }).then(function (response) {
+                        return response.json().then(function (body) {
+                            return { ok: response.ok, body: body };
+                        });
+                    }).then(function (result) {
+                        var message = result.body && result.body.message ? result.body.message : '';
+                        note.textContent = message || (result.ok ? 'Code sent on WhatsApp.' : 'Could not send the code.');
+                        note.className = result.ok ? 'otp-note ok' : 'otp-note bad';
+                    }).catch(function () {
+                        note.textContent = 'Could not send the code. Please try again.';
+                        note.className = 'otp-note bad';
+                    }).finally(function () {
+                        sendCode.disabled = false;
+                    });
+                });
+            }
             if (!form) return;
             form.addEventListener('submit', function () {
                 var button = form.querySelector('[type="submit"]');

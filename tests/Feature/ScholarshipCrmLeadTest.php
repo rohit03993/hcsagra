@@ -13,14 +13,19 @@ class ScholarshipCrmLeadTest extends TestCase
 
     public function test_the_scholarship_form_stays_on_the_page_and_sends_the_lead_to_the_crm(): void
     {
-        Http::fake([
-            'https://horizon.taskbook.co.in/*' => Http::response(['success' => true], 201),
-        ]);
+        Http::fake(function ($request) {
+            if (str_ends_with($request->url(), '/otp/check')) {
+                return Http::response(['success' => true, 'message' => 'WhatsApp number verified.']);
+            }
+
+            return Http::response(['success' => true], 201);
+        });
 
         $this->post(route('scholarship.store'), [
             'parent_name' => 'Rohit Sharma',
             'student_name' => 'Aarav Sharma',
             'phone' => '9876543210',
+            'otp' => '1234',
             'class_applying' => 'Class 5',
             'state' => 'Uttar Pradesh',
             'city' => 'Agra',
@@ -46,23 +51,47 @@ class ScholarshipCrmLeadTest extends TestCase
         $this->assertSame(1, AdmissionEnquiry::query()->count());
     }
 
-    public function test_the_registration_is_kept_when_the_crm_does_not_answer(): void
+    public function test_a_wrong_whatsapp_code_does_not_save_the_registration(): void
     {
         Http::fake([
-            'https://horizon.taskbook.co.in/*' => Http::response(['success' => false], 500),
+            'https://horizon.taskbook.co.in/*' => Http::response(['success' => false, 'message' => 'That code is not correct.'], 422),
         ]);
 
-        $this->post(route('scholarship.store'), [
-            'parent_name' => 'Rohit Sharma',
-            'student_name' => 'Aarav Sharma',
-            'phone' => '9876543210',
-            'class_applying' => 'Class 5',
-            'state' => 'Uttar Pradesh',
-            'city' => 'Agra',
-        ])->assertRedirect(route('scholarship.thanks'))
-            ->assertSessionHas('scholarship_registered', true);
+        $this->from(route('scholarship'))
+            ->post(route('scholarship.store'), [
+                'parent_name' => 'Rohit Sharma',
+                'student_name' => 'Aarav Sharma',
+                'phone' => '9876543210',
+                'otp' => '0000',
+                'class_applying' => 'Class 5',
+                'state' => 'Uttar Pradesh',
+                'city' => 'Agra',
+            ])->assertRedirect(route('scholarship'))
+            ->assertSessionHasErrors('otp');
 
-        $this->assertSame(1, AdmissionEnquiry::query()->count());
+        $this->assertSame(0, AdmissionEnquiry::query()->count());
+    }
+
+    public function test_the_mobile_must_be_exactly_ten_digits(): void
+    {
+        $this->from(route('scholarship'))
+            ->post(route('scholarship.store'), [
+                'parent_name' => 'Rohit Sharma',
+                'student_name' => 'Aarav Sharma',
+                'phone' => '919876543210',
+                'otp' => '1234',
+                'class_applying' => 'Class 5',
+                'state' => 'Uttar Pradesh',
+                'city' => 'Agra',
+            ])->assertRedirect(route('scholarship'))
+            ->assertSessionHasErrors('phone');
+
+        $this->get(route('scholarship'))
+            ->assertOk()
+            ->assertSee('+91', false)
+            ->assertSee('maxlength="10"', false);
+
+        $this->assertSame(0, AdmissionEnquiry::query()->count());
     }
 
     public function test_the_thank_you_page_opens_only_after_a_registration(): void

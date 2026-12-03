@@ -41,6 +41,54 @@ class ScholarshipCrmLead
     }
 
     /**
+     * @return array{success: bool, message: string}
+     */
+    public function sendCode(string $phone): array
+    {
+        try {
+            $response = Http::acceptJson()
+                ->connectTimeout(3)
+                ->timeout(8)
+                ->withoutRedirecting()
+                ->post('https://horizon.taskbook.co.in/api/v1/forms/scholarship/otp', [
+                    'phone' => $phone,
+                ]);
+
+            $message = $response->json('message');
+
+            return [
+                'success' => $response->successful(),
+                'message' => is_string($message) && $message !== ''
+                    ? $message
+                    : 'Could not send the WhatsApp code. Please try again.',
+            ];
+        } catch (\Throwable) {
+            return [
+                'success' => false,
+                'message' => 'Could not reach WhatsApp. Please try again.',
+            ];
+        }
+    }
+
+    public function codeMatches(string $phone, string $otp): bool
+    {
+        try {
+            $response = Http::acceptJson()
+                ->connectTimeout(3)
+                ->timeout(8)
+                ->withoutRedirecting()
+                ->post('https://horizon.taskbook.co.in/api/v1/forms/scholarship/otp/check', [
+                    'phone' => $phone,
+                    'otp' => $otp,
+                ]);
+
+            return $response->successful() && $response->json('success') === true;
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    /**
      * @param  array<string, string>  $fields
      */
     protected function deliver(string $slug, array $fields): void

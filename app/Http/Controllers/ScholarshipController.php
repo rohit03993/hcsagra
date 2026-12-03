@@ -6,6 +6,7 @@ use App\Models\AdmissionEnquiry;
 use App\Models\SiteSetting;
 use App\Services\ScholarshipCrmLead;
 use App\Support\IndianPlaces;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
@@ -31,27 +32,46 @@ class ScholarshipController extends Controller
         return view('scholarship.thanks');
     }
 
+    public function otp(Request $request, ScholarshipCrmLead $crm): JsonResponse
+    {
+        $digits = preg_replace('/\D+/', '', (string) $request->input('phone')) ?? '';
+
+        if (preg_match('/^[6-9]\d{9}$/', $digits) !== 1) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Enter a 10-digit WhatsApp number.',
+            ], 422);
+        }
+
+        $result = $crm->sendCode($digits);
+
+        return response()->json($result, $result['success'] ? 200 : 422);
+    }
+
     public function store(Request $request, ScholarshipCrmLead $crm): RedirectResponse
     {
         if ($request->filled('website')) {
             return $this->registered();
         }
 
-        $digits = preg_replace('/\D+/', '', (string) $request->input('phone'));
-        if (str_starts_with($digits, '91') && strlen($digits) === 12) {
-            $digits = substr($digits, 2);
-        }
-        $request->merge(['phone' => $digits]);
+        $digits = preg_replace('/\D+/', '', (string) $request->input('phone')) ?? '';
+        $request->merge([
+            'phone' => $digits,
+            'otp' => preg_replace('/\D+/', '', (string) $request->input('otp')) ?? '',
+        ]);
 
         $validated = $request->validate([
             'parent_name' => ['required', 'string', 'max:120'],
             'student_name' => ['required', 'string', 'max:120'],
             'phone' => ['required', 'regex:/^[6-9]\d{9}$/'],
+            'otp' => ['required', 'regex:/^\d{4}$/'],
             'class_applying' => ['required', 'in:'.implode(',', $this->classes())],
             'state' => ['required', 'string', Rule::in(array_keys(IndianPlaces::all()))],
             'city' => ['required', 'string', Rule::in(IndianPlaces::all()[$request->input('state')] ?? [])],
         ], [
-            'phone.regex' => 'Enter a 10-digit mobile number.',
+            'phone.regex' => 'Enter a 10-digit WhatsApp number.',
+            'otp.required' => 'Enter the 4-digit WhatsApp code.',
+            'otp.regex' => 'Enter the 4-digit WhatsApp code.',
             'state.required' => 'Select your state.',
             'city.required' => 'Select your city.',
             'city.in' => 'Select a city in the chosen state.',
@@ -61,7 +81,14 @@ class ScholarshipController extends Controller
             'class_applying' => 'current class',
             'state' => 'state',
             'city' => 'city',
+            'otp' => 'WhatsApp code',
         ]);
+
+        if (! $crm->codeMatches($validated['phone'], $validated['otp'])) {
+            return back()
+                ->withInput()
+                ->withErrors(['otp' => 'That code is not correct, or it has expired. Send a new WhatsApp code.']);
+        }
 
         $enquiry = AdmissionEnquiry::query()->create([
             'student_name' => $validated['student_name'],
