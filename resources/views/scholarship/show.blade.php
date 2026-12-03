@@ -230,13 +230,6 @@
                     <a class="btn" href="#register" style="margin-top:16px">Free Registration</a>
                 </div>
                 <div class="card" id="register">
-                    @if (session('registered'))
-                        <div role="status">
-                            <h2>You are registered</h2>
-                            <p class="hint">We will call you with the test time and centre. The test is on 15 December 2027. There is nothing to pay.</p>
-                            <a class="btn btn-block" href="{{ route('scholarship') }}#register">Register another child</a>
-                        </div>
-                    @else
                         <h2>Register Your Child</h2>
                         <p class="hint">Complete the form to register your interest in the scholarship test.</p>
                         <form id="scholarship-form" method="post" action="{{ route('scholarship.store') }}">
@@ -280,12 +273,27 @@
                                 @error('class_applying')<p class="error">{{ $message }}</p>@enderror
                             </div>
                             <div class="field">
-                                <label class="sr" for="area">Area / PIN code</label>
+                                <label class="sr" for="state">State</label>
                                 <div class="control">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s7-5.4 7-11a7 7 0 10-14 0c0 5.6 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
-                                    <input id="area" name="area" type="text" value="{{ old('area') }}" required maxlength="80" autocomplete="postal-code" placeholder="Area / PIN Code" enterkeyhint="send">
+                                    <select id="state" name="state" required>
+                                        <option value="">Select state</option>
+                                        @foreach (array_keys($places) as $stateName)
+                                            <option value="{{ $stateName }}" @selected(old('state') === $stateName)>{{ $stateName }}</option>
+                                        @endforeach
+                                    </select>
                                 </div>
-                                @error('area')<p class="error">{{ $message }}</p>@enderror
+                                @error('state')<p class="error">{{ $message }}</p>@enderror
+                            </div>
+                            <div class="field">
+                                <label class="sr" for="city">City</label>
+                                <div class="control">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20h16M6 20V9l6-4 6 4v11M10 20v-5h4v5"/></svg>
+                                    <select id="city" name="city" required>
+                                        <option value="">Select city</option>
+                                    </select>
+                                </div>
+                                @error('city')<p class="error">{{ $message }}</p>@enderror
                             </div>
                             <button class="btn btn-block" type="submit">Submit Free Registration</button>
                             @php
@@ -300,7 +308,6 @@
                                 <a class="call" href="{{ $settings->whatsapp_url }}" target="_blank" rel="noopener">WhatsApp the school</a>
                             @endif
                         </form>
-                    @endif
                 </div>
             </div>
         </section>
@@ -460,6 +467,33 @@
     </div>
     <script>
         (function () {
+            var places = @json($places);
+            var state = document.getElementById('state');
+            var city = document.getElementById('city');
+            var chosenCity = @json(old('city'));
+
+            function fillCities() {
+                var names = places[state.value] || [];
+                city.innerHTML = '';
+                var first = document.createElement('option');
+                first.value = '';
+                first.textContent = 'Select city';
+                city.appendChild(first);
+                names.forEach(function (name) {
+                    var option = document.createElement('option');
+                    option.value = name;
+                    option.textContent = name;
+                    if (name === chosenCity) option.selected = true;
+                    city.appendChild(option);
+                });
+            }
+
+            state.addEventListener('change', function () {
+                chosenCity = '';
+                fillCities();
+            });
+            fillCities();
+
             var form = document.getElementById('scholarship-form');
             if (!form) return;
             form.addEventListener('submit', function () {

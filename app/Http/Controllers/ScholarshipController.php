@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\AdmissionEnquiry;
 use App\Models\SiteSetting;
 use App\Services\ScholarshipCrmLead;
+use App\Support\IndianPlaces;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class ScholarshipController extends Controller
@@ -16,7 +18,17 @@ class ScholarshipController extends Controller
     {
         return view('scholarship.show', [
             'classes' => $this->classes(),
+            'places' => IndianPlaces::all(),
         ]);
+    }
+
+    public function thanks(): View|RedirectResponse
+    {
+        if (! session('scholarship_registered')) {
+            return redirect()->route('scholarship');
+        }
+
+        return view('scholarship.thanks');
     }
 
     public function store(Request $request, ScholarshipCrmLead $crm): RedirectResponse
@@ -36,15 +48,19 @@ class ScholarshipController extends Controller
             'student_name' => ['required', 'string', 'max:120'],
             'phone' => ['required', 'regex:/^[6-9]\d{9}$/'],
             'class_applying' => ['required', 'in:'.implode(',', $this->classes())],
-            'area' => ['required', 'string', 'max:80'],
+            'state' => ['required', 'string', Rule::in(array_keys(IndianPlaces::all()))],
+            'city' => ['required', 'string', Rule::in(IndianPlaces::all()[$request->input('state')] ?? [])],
         ], [
             'phone.regex' => 'Enter a 10-digit mobile number.',
-            'area.required' => 'Enter your area or PIN code.',
+            'state.required' => 'Select your state.',
+            'city.required' => 'Select your city.',
+            'city.in' => 'Select a city in the chosen state.',
         ], [
             'parent_name' => "parent's name",
             'student_name' => "student's name",
             'class_applying' => 'current class',
-            'area' => 'area or PIN code',
+            'state' => 'state',
+            'city' => 'city',
         ]);
 
         $enquiry = AdmissionEnquiry::query()->create([
@@ -53,16 +69,16 @@ class ScholarshipController extends Controller
             'phone' => $validated['phone'],
             'email' => null,
             'class_applying' => $validated['class_applying'],
-            'message' => "Horizon Super 30 scholarship test.\nArea / PIN: {$validated['area']}",
+            'message' => "Horizon Super 30 scholarship test.\nState: {$validated['state']}\nCity: {$validated['city']}",
         ]);
 
-        $crm->send($enquiry, $validated['area']);
+        $crm->send($enquiry, $validated['state'], $validated['city']);
 
         $schoolEmail = SiteSetting::current()->email;
         if ($schoolEmail) {
             try {
                 Mail::raw(
-                    "New Super 30 scholarship registration\n\nStudent: {$enquiry->student_name}\nParent: {$enquiry->parent_name}\nPhone: {$enquiry->phone}\nClass: {$enquiry->class_applying}\nArea / PIN: {$validated['area']}\n\nView in admin → Admission Enquiries.",
+                    "New Super 30 scholarship registration\n\nStudent: {$enquiry->student_name}\nParent: {$enquiry->parent_name}\nPhone: {$enquiry->phone}\nClass: {$enquiry->class_applying}\nState: {$validated['state']}\nCity: {$validated['city']}\n\nView in admin → Admission Enquiries.",
                     fn ($message) => $message->to($schoolEmail)->subject('Super 30 registration — '.SiteSetting::current()->school_name)
                 );
             } catch (\Throwable) {
@@ -82,7 +98,7 @@ class ScholarshipController extends Controller
     private function registered(): RedirectResponse
     {
         return redirect()
-            ->to(route('scholarship').'#register')
-            ->with('registered', true);
+            ->route('scholarship.thanks')
+            ->with('scholarship_registered', true);
     }
 }

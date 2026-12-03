@@ -22,9 +22,10 @@ class ScholarshipCrmLeadTest extends TestCase
             'student_name' => 'Aarav Sharma',
             'phone' => '9876543210',
             'class_applying' => 'Class 5',
-            'area' => 'Rohta 282009',
-        ])->assertRedirect(route('scholarship').'#register')
-            ->assertSessionHas('registered', true);
+            'state' => 'Uttar Pradesh',
+            'city' => 'Agra',
+        ])->assertRedirect(route('scholarship.thanks'))
+            ->assertSessionHas('scholarship_registered', true);
 
         $this->assertDatabaseHas('admission_enquiries', [
             'student_name' => 'Aarav Sharma',
@@ -37,7 +38,8 @@ class ScholarshipCrmLeadTest extends TestCase
                 && $request['parent_name'] === 'Rohit Sharma'
                 && $request['phone'] === '9876543210'
                 && $request['class_applying'] === 'Class 5'
-                && $request['area'] === 'Rohta 282009'
+                && $request['state'] === 'Uttar Pradesh'
+                && $request['city'] === 'Agra'
                 && ! $request->hasHeader('X-Api-Key');
         });
 
@@ -55,10 +57,22 @@ class ScholarshipCrmLeadTest extends TestCase
             'student_name' => 'Aarav Sharma',
             'phone' => '9876543210',
             'class_applying' => 'Class 5',
-            'area' => 'Rohta 282009',
-        ])->assertRedirect(route('scholarship').'#register')
-            ->assertSessionHas('registered', true);
+            'state' => 'Uttar Pradesh',
+            'city' => 'Agra',
+        ])->assertRedirect(route('scholarship.thanks'))
+            ->assertSessionHas('scholarship_registered', true);
 
         $this->assertSame(1, AdmissionEnquiry::query()->count());
+    }
+
+    public function test_the_thank_you_page_opens_only_after_a_registration(): void
+    {
+        $this->get(route('scholarship.thanks'))
+            ->assertRedirect(route('scholarship'));
+
+        $this->withSession(['scholarship_registered' => true])
+            ->get(route('scholarship.thanks'))
+            ->assertOk()
+            ->assertSee('The Horizon team will contact you soon');
     }
 }

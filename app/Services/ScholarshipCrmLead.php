@@ -8,14 +8,15 @@ use Illuminate\Support\Facades\Log;
 
 class ScholarshipCrmLead
 {
-    public function send(AdmissionEnquiry $enquiry, string $area): void
+    public function send(AdmissionEnquiry $enquiry, string $state, string $city): void
     {
         $this->deliver('scholarship', [
             'student_name' => $enquiry->student_name,
             'parent_name' => $enquiry->parent_name,
             'phone' => $enquiry->phone,
             'class_applying' => $enquiry->class_applying,
-            'area' => $area,
+            'state' => $state,
+            'city' => $city,
         ]);
     }
 
