@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AdmissionEnquiry;
 use App\Models\SiteSetting;
+use App\Services\ScholarshipCrmLead;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
@@ -16,7 +17,7 @@ class AdmissionEnquiryController extends Controller
         return view('admission.enquiry');
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, ScholarshipCrmLead $crm): RedirectResponse
     {
         $validated = $request->validate([
             'student_name' => ['required', 'string', 'max:120'],
@@ -28,6 +29,8 @@ class AdmissionEnquiryController extends Controller
         ]);
 
         $enquiry = AdmissionEnquiry::query()->create($validated);
+
+        $crm->sendAdmission($enquiry);
 
         $schoolEmail = SiteSetting::current()->email;
         if ($schoolEmail && config('mail.default')) {

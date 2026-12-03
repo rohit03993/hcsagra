@@ -10,29 +10,59 @@ class ScholarshipCrmLead
 {
     public function send(AdmissionEnquiry $enquiry, string $area): void
     {
+        $this->deliver('scholarship', [
+            'student_name' => $enquiry->student_name,
+            'parent_name' => $enquiry->parent_name,
+            'phone' => $enquiry->phone,
+            'class_applying' => $enquiry->class_applying,
+            'area' => $area,
+        ]);
+    }
+
+    public function sendAdmission(AdmissionEnquiry $enquiry): void
+    {
+        $fields = [
+            'student_name' => $enquiry->student_name,
+            'parent_name' => $enquiry->parent_name,
+            'phone' => $enquiry->phone,
+            'class_applying' => $enquiry->class_applying,
+        ];
+
+        if (filled($enquiry->email)) {
+            $fields['email'] = $enquiry->email;
+        }
+
+        if (filled($enquiry->message)) {
+            $fields['message'] = $enquiry->message;
+        }
+
+        $this->deliver('admission', $fields);
+    }
+
+    /**
+     * @param  array<string, string>  $fields
+     */
+    protected function deliver(string $slug, array $fields): void
+    {
         try {
             $response = Http::acceptJson()
                 ->connectTimeout(3)
                 ->timeout(8)
                 ->withoutRedirecting()
-                ->post('https://horizon.taskbook.co.in/api/v1/forms/scholarship/register', [
-                    'student_name' => $enquiry->student_name,
-                    'parent_name' => $enquiry->parent_name,
-                    'phone' => $enquiry->phone,
-                    'class_applying' => $enquiry->class_applying,
-                    'area' => $area,
-                ]);
+                ->post('https://horizon.taskbook.co.in/api/v1/forms/'.$slug.'/register', $fields);
 
             if ($response->successful()) {
                 return;
             }
 
-            Log::warning('Scholarship CRM lead was not accepted.', [
+            Log::warning('CRM website form was not accepted.', [
+                'form' => $slug,
                 'status' => $response->status(),
                 'message' => $response->json('message'),
             ]);
         } catch (\Throwable $exception) {
-            Log::warning('Scholarship CRM lead could not be sent.', [
+            Log::warning('CRM website form could not be sent.', [
+                'form' => $slug,
                 'error' => $exception->getMessage(),
             ]);
         }
