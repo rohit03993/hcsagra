@@ -102,6 +102,7 @@ class ScholarshipCrmLeadTest extends TestCase
         $this->withSession(['scholarship_registered' => true])
             ->get(route('scholarship.thanks'))
             ->assertOk()
-            ->assertSee('The Horizon team will contact you soon');
+            ->assertSee('The Horizon team will contact you soon')
+            ->assertSee('15 December 2026');
     }
 }

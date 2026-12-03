@@ -1,8 +1,8 @@
 @extends('layouts.app')
 
 @section('seo')
-    <title>Super 30 Talent Scholarship Test 2027 — Horizon Competition School</title>
-    <meta name="description" content="Register free for the Horizon Super 30 Talent Scholarship Test on 15 December 2027. Tuition fee scholarships for the 2027–28 session, Class 1 to 12 in the Agra district.">
+    <title>Super 30 Talent Scholarship Test 2026 — Horizon Competition School</title>
+    <meta name="description" content="Register free for the Horizon Super 30 Talent Scholarship Test on 15 December 2026. Tuition fee scholarships for the 2027–28 session, Class 1 to 12 in the Agra district.">
     <link rel="canonical" href="{{ url()->current() }}">
 @endsection
 
@@ -223,7 +223,7 @@
                         HORIZON
                     </p>
                     <h1>Super 30</h1>
-                    <p class="ribbon">Talent Scholarship Test 2027</p>
+                    <p class="ribbon">Talent Scholarship Test 2026</p>
                     <p class="promise">Your child's talent deserves a chance.<br><span>Let money never be the barrier.</span></p>
                     <ul class="chips">
                         <li class="chip-100"><strong>100%</strong><em>Fees Off</em><span>10 students</span></li>
@@ -232,7 +232,7 @@
                     </ul>
                     <p class="offer-note">On tuition fees, for the 2027–28 session.</p>
                     <ul class="meta">
-                        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>15 December 2027</li>
+                        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>15 December 2026</li>
                         <li><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8 1.5 8.2 12 13.6l8.2-4.2V16h2.1V8.2L12 2.8z"/><path fill="currentColor" d="M6.2 12.4v3.1c0 2.1 2.6 3.7 5.8 3.7s5.8-1.6 5.8-3.7v-3.1L12 15.6 6.2 12.4z"/></svg>Class 1–12</li>
                         <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s7-5.4 7-11a7 7 0 10-14 0c0 5.6 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Agra District</li>
                     </ul>
@@ -411,7 +411,7 @@
                         <span class="step-no">2</span>
                         <div>
                             <h3>Appear for the Test</h3>
-                            <p>Participate in the Horizon Super 30 test on 15 December 2027.</p>
+                            <p>Participate in the Horizon Super 30 test on 15 December 2026.</p>
                         </div>
                     </article>
                     <span class="chev" aria-hidden="true">›</span>
@@ -472,7 +472,7 @@
                     </details>
                     <details name="scholarship-faq">
                         <summary>When is the scholarship test?</summary>
-                        <p>15 December 2027. After you register, the school will call you with the time and centre.</p>
+                        <p>15 December 2026. After you register, the school will call you with the time and centre.</p>
                     </details>
                 </div>
             </div>
@@ -482,7 +482,7 @@
         <section class="closer wrap">
             <h2>Talent Has No Limits.<br>Opportunity Shouldn't Either.</h2>
             <div class="closer-row">
-                <p class="when">15 December 2027</p>
+                <p class="when">15 December 2026</p>
                 <a class="btn" href="#register">Register Your Child Now →</a>
             </div>
         </section>

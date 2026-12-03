@@ -23,7 +23,7 @@
         <article class="thanks-card">
             <h1>Thank you. You are registered.</h1>
             <p>The Horizon team will contact you soon on the mobile number you entered. We will share the test time and centre. There is nothing to pay.</p>
-            <p class="when">The scholarship test is on 15 December 2027.</p>
+            <p class="when">The scholarship test is on 15 December 2026.</p>
             <a class="btn" href="{{ route('scholarship') }}">Back to the scholarship page</a>
         </article>
     </div>
